@@ -368,6 +368,14 @@ p{margin:0 0 12px;color:#d6c7b4}
 .req input:focus{border-color:#d7773f;box-shadow:0 0 0 4px rgba(215,119,63,.15)}
 .req input.bad{border-color:#c0392b;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rrow{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid rgba(180,85,42,.25);border-radius:40px;padding:6px 6px 6px 6px;transition:border-color .2s,box-shadow .2s}
+.rrow:focus-within{border-color:#d7773f;box-shadow:0 0 0 4px rgba(215,119,63,.15)}
+.rrow input{flex:1;min-width:0;border:0!important;box-shadow:none!important;background:none;padding:10px 12px}
+.rrow button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--grad);display:grid;place-items:center;transition:transform .2s}
+.rrow button:active{transform:scale(.9)}
+.rrow button svg{width:22px;height:22px;fill:none;stroke:#1a0f08;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rrow button[disabled]{opacity:.4;pointer-events:none}
+.rrow.bad{border-color:#c0392b;animation:shake .4s}
 .req .rsum{margin:0;font-size:14px;color:#3a2e26;line-height:1.7}.req .rsum b{color:#b4552a}
 .req .btn{width:100%;font-size:17px}.req .btn svg{width:20px;height:20px;fill:none;stroke:#1a0f08;stroke-width:1.8;stroke-linejoin:round}
 .req .btn[disabled]{opacity:.45;pointer-events:none}
@@ -672,12 +680,9 @@ footer img{height:20px;opacity:.8}
     <div><small>المدة</small><b class="num">24 شهرًا</b></div>
    </div>
    <form class="req" id="req" novalidate>
-    <h3>أرسل طلب المساهمة</h3>
-    <label><span>الاسم</span><input id="r_name" autocomplete="name" placeholder="اكتب اسمك" required></label>
-    <label><span>رقم الجوال</span><input id="r_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr"></label>
+    <h3>أرسل طلبك</h3>
+    <div class="rrow"><input id="r_name" autocomplete="name" placeholder="اكتب اسمك" aria-label="الاسم" enterkeyhint="send"><button type="submit" id="r_go" aria-label="أرسل الطلب"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button></div>
     <p class="rsum" id="r_sum"></p>
-    <button class="btn" type="submit" id="r_go"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/><path d="M11.5 13.5L21 3"/></svg>أرسل الطلب عبر واتساب</button>
-    <small class="rnote" id="r_note">الطلب مبدئي وغير ملزم، ونتواصل معك لاستكمال التفاصيل والعقد.</small>
    </form>
   </div>
   <div class="terms rv">
@@ -860,13 +865,13 @@ const upS=()=>{const n=tks.filter(t=>t.getAttribute('aria-pressed')==='true').le
  tween(600,p=>amt.textContent=fmt(from+(target-from)*p));pct.textContent=(n*5)+'٪';reqSum()};
 /* contribution request -> WhatsApp */
 const WA='';
-const rn=$('#r_name'),rp=$('#r_phone'),rs=$('#r_sum'),rgo=$('#r_go');
+const rn=$('#r_name'),rs=$('#r_sum'),rgo=$('#r_go');
 const selN=()=>tks.filter(t=>t.getAttribute('aria-pressed')==='true').length;
 function reqSum(){const n=selN();rs.innerHTML=n?`عدد الأسهم: <b>${n}</b> · المبلغ: <b>${fmt(n*25000)} ريال</b> · الحصة: <b>${n*5}٪</b> من صافي أرباح الفرع`:'اختر سهمًا واحدًا على الأقل من الأعلى';rgo.disabled=!n}
 $('#req').addEventListener('submit',e=>{e.preventDefault();const n=selN(),name=rn.value.trim();
- if(!name){rn.classList.remove('bad');void rn.offsetWidth;rn.classList.add('bad');rn.focus();return}
+ if(!name){const r=rn.parentNode;r.classList.remove('bad');void r.offsetWidth;r.classList.add('bad');rn.focus();return}
  if(!n)return;buzz();SND&&SND.chime(1);
- const msg=`السلام عليكم، أرغب بالمساهمة في مقهى آيلو.\nالاسم: ${name}`+(rp.value.trim()?`\nالجوال: ${rp.value.trim()}`:'')+`\nعدد الأسهم: ${n}\nالمبلغ: ${fmt(n*25000)} ريال\nالحصة: ${n*5}٪ من صافي أرباح الفرع لمدة 24 شهرًا`;
+ const msg=`مرحبًا، أنا ${name}\nأرغب في الاستفسار بخصوص الاستثمار في آيلو.\nعدد الأسهم المختارة: ${n} (${fmt(n*25000)} ريال)`;
  location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg)});
 tks.forEach(t=>{t.addEventListener('click',()=>{t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');buzz();upS()});
  t.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce)return;const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});
