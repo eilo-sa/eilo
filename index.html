@@ -864,7 +864,7 @@ const tks=$$('#tix .tk'),amt=$('#s_amt'),pct=$('#s_pct');let shown=25000;
 const upS=()=>{const n=tks.filter(t=>t.getAttribute('aria-pressed')==='true').length,target=n*25000,from=shown;shown=target;
  tween(600,p=>amt.textContent=fmt(from+(target-from)*p));pct.textContent=(n*5)+'٪';reqSum()};
 /* contribution request -> WhatsApp */
-const WA='';
+const WA='966556634209';
 const rn=$('#r_name'),rs=$('#r_sum'),rgo=$('#r_go');
 const selN=()=>tks.filter(t=>t.getAttribute('aria-pressed')==='true').length;
 function reqSum(){const n=selN();rs.innerHTML=n?`عدد الأسهم: <b>${n}</b> · المبلغ: <b>${fmt(n*25000)} ريال</b> · الحصة: <b>${n*5}٪</b> من صافي أرباح الفرع`:'اختر سهمًا واحدًا على الأقل من الأعلى';rgo.disabled=!n}
