@@ -142,12 +142,29 @@ p{margin:0 0 12px;color:#d6c7b4}
 
 /* stories */
 .stw{display:grid;gap:18px;margin-top:22px}
-.story{position:relative;height:min(78svh,640px);border-radius:28px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;background:#000;cursor:pointer}
-.sl{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.story{position:relative;height:min(74svh,620px);margin-top:70px;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer;perspective:1200px}
+#why{overflow:hidden}
+.story:before{content:'';position:absolute;inset:8% 0 -4%;background:radial-gradient(closest-side,rgba(215,119,63,.35),transparent);filter:blur(30px);animation:glow 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{to{transform:scale(1.12) translateY(-12px);opacity:.6}}
+.sl{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#000;opacity:0;transform:translateY(-60px) scale(.78);transition:transform .95s cubic-bezier(.2,.85,.2,1),opacity .8s,filter .9s;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);will-change:transform}
+.sl[data-p="0"]{opacity:1;transform:none;z-index:4}
+.sl[data-p="1"]{opacity:.9;transform:translateY(-46px) scale(.92);filter:brightness(.45) saturate(.7);z-index:3}
+.sl[data-p="2"]{opacity:.6;transform:translateY(-84px) scale(.84);filter:brightness(.3) saturate(.5);z-index:2}
+.sl[data-p="-1"]{opacity:0;transform:translateX(-115%) rotate(-10deg) scale(.95);z-index:5;transition:transform .8s cubic-bezier(.5,0,.75,0),opacity .8s}
 .sl.on{opacity:1}
-.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 6s linear;pointer-events:none}
-.sl.on img{transform:scale(1)}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);pointer-events:none}
+.sl.on img{animation:kbs 7s ease-out forwards}
+@keyframes kbs{from{transform:scale(1.15) translate(2%,1%)}to{transform:scale(1.02) translate(0,0)}}
+.sl:before{content:'';position:absolute;z-index:3;top:0;bottom:0;width:45%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,235,205,.28),transparent);transform:skewX(-14deg);pointer-events:none}
+.sl.on:before{animation:swp 1.3s .25s ease-out}
+@keyframes swp{to{left:130%}}
 .sl:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,7,5,.96) 0%,rgba(10,7,5,.6) 35%,rgba(10,7,5,0) 62%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%)}
+.sl .fi{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(239,191,130,.14);border:1px solid rgba(239,191,130,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sl .fi svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sl.on .fi{animation:fip .9s cubic-bezier(.2,1.4,.4,1) .15s backwards}
+@keyframes fip{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.sl h3 .w{display:inline-block;opacity:0;transform:translateY(60%) rotateX(-70deg);filter:blur(6px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.sl.on h3 .w{opacity:1;transform:none;filter:none}
 .sl .tx{position:absolute;z-index:2;bottom:0;inset-inline:0;padding:24px 22px 26px}
 .sl .tx em{font-style:normal;font-family:'Alexandria';font-weight:200;font-size:54px;line-height:1;color:var(--gold);display:block}
 .sl h3{font-size:30px;font-weight:800;color:#fff;margin:6px 0 6px}
@@ -155,14 +172,14 @@ p{margin:0 0 12px;color:#d6c7b4}
 .js .sl .tx>*{opacity:0;transform:translateY(18px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
 .js .sl.on .tx>*{opacity:1;transform:none}
 .js .sl.on .tx h3{transition-delay:.12s}.js .sl.on .tx p{transition-delay:.24s}
-.bars{position:absolute;z-index:3;top:14px;inset-inline:14px;display:flex;gap:5px}
+.bars{position:absolute;z-index:6;top:14px;inset-inline:14px;display:flex;gap:5px}
 .bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
 .bars i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
 .bars i.done{width:100%}
 .bars i.run{animation:fill 5.5s linear forwards}
 .story.paused .bars i.run{animation-play-state:paused}
 @keyframes fill{to{width:100%}}
-.shead{position:absolute;z-index:3;top:28px;inset-inline:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:#fff;line-height:1.35}
+.shead{position:absolute;z-index:6;top:28px;inset-inline:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:#fff;line-height:1.35}
 .shead span{width:34px;height:34px;border-radius:50%;background:#17110d;display:grid;place-items:center;border:1.5px solid var(--gold);flex:none}
 .shead span img{width:22px}
 .shead small{color:rgba(255,255,255,.7);font-size:11px}
@@ -271,7 +288,7 @@ p{margin:0 0 12px;color:#d6c7b4}
 .car3{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 12vw 26px;margin:0 -20px;scrollbar-width:none;perspective:900px;outline:none}
 .car3::-webkit-scrollbar{display:none}
 .cv{flex:none;width:76vw;max-width:520px;aspect-ratio:4/5;border-radius:26px;overflow:hidden;scroll-snap-align:center;position:relative}
-.cv img{width:100%;height:100%;object-fit:cover}
+.cv img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 3.4s ease-out}.cv.act img{transform:scale(1)}
 .cv.hundred{display:flex;flex-direction:column;justify-content:flex-end;padding:26px;background:var(--grad);color:#1a0f08}
 .cv.hundred b{font-family:'Alexandria';font-weight:800;font-size:clamp(80px,22vw,140px);line-height:1.1;direction:ltr;text-align:right}
 .cv.hundred span{font-weight:600;font-size:19px;line-height:1.6}
@@ -436,7 +453,7 @@ footer img{height:20px;opacity:.8}
   <div class="stats">
    <div><b class="num">100,000</b><span>ريال التمويل المطلوب</span></div>
    <div><b class="num">4</b><span>أسهم × 25,000 ريال</span></div>
-   <div><b class="num">30</b><span>شهرًا مدة الاستثمار</span></div>
+   <div><b class="num">24</b><span>شهرًا مدة الاستثمار</span></div>
    <div><b class="num">5٪</b><span>من صافي الأرباح لكل سهم</span></div>
   </div>
  </div>
@@ -450,7 +467,7 @@ footer img{height:20px;opacity:.8}
 <section class="band" id="cup" data-sec="الفرصة"><div class="wrap">
  <div class="k">الفرصة باختصار <b class="num">01</b></div>
  <h2><span>80٪</span> من الكوب ممتلئ، والباقي بمشاركتك</h2>
- <p class="lead rv">المشروع في مرحلة التأسيس؛ وفّر المؤسس 80٪ من تمويله، ونطرح الـ20٪ المتبقية على أربعة أسهم. كل سهم يمنح صاحبه 5٪ من صافي أرباح الفرع لمدة 30 شهرًا من التشغيل الفعلي، مع توزيعات دورية للأرباح.</p>
+ <p class="lead rv">المشروع في مرحلة التأسيس؛ وفّر المؤسس 80٪ من تمويله، ونطرح الـ20٪ المتبقية على أربعة أسهم. كل سهم يمنح صاحبه 5٪ من صافي أرباح الفرع لمدة 24 شهرًا من التشغيل الفعلي، مع توزيعات دورية للأرباح.</p>
  <div class="cupw">
   <div class="cupbox" id="cupbox">
    <svg class="cup" viewBox="0 -40 260 330" aria-label="كوب التمويل: 80٪ من المؤسس و20٪ مكان المستثمرين">
@@ -492,15 +509,15 @@ footer img{height:20px;opacity:.8}
 
 <section class="band" id="why" data-sec="المزايا" style="padding-top:20px"><div class="wrap">
  <div class="k">لماذا آيلو؟ <b class="num">02</b></div>
- <h2>أربع مزايا <span>تصنع الفرق</span></h2>
+ <h2>مزايا <span>تصنع الفرق</span></h2>
  <div class="stw">
   <div class="story" id="story">
    <div class="bars"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
    <div class="shead"><span><img src="i/logo_w.png" alt=""></span><div>آيلو<br><small>المس للتالي · اضغط مطوّلًا للإيقاف</small></div></div>
-   <div class="sl on"><img src="i/ph_facade.webp" alt=""><div class="tx"><em class="num">01</em><h3>موقع تجاري رئيسي</h3><p>على أحد أهم شوارع محايل، في حي راقٍ، أمام الممشى والوجهة السياحية.</p></div></div>
-   <div class="sl"><img src="i/ph_dtwin.webp" alt="" loading="lazy"><div class="tx"><em class="num">02</em><h3>درايف ثرو</h3><p>طلب واستلام من السيارة خلال دقائق؛ يخدم حركة الشارع طوال اليوم.</p></div></div>
-   <div class="sl"><img src="i/ph_zone2.webp" alt="" loading="lazy"><div class="tx"><em class="num">03</em><h3>جلسات داخلية عصرية</h3><p>جلسات متنوعة لمن يحب يجلس ويستمتع بقهوته.</p></div></div>
-   <div class="sl"><img src="i/ph_barfront.webp" alt="" loading="lazy"><div class="tx"><em class="num">04</em><h3>تصميم عصري ومبتكر</h3><p>غير مكرر في المنطقة، من إعداد فريقنا؛ مكان يُصوَّر ويُشارك = تسويق مستمر.</p></div></div>
+   <div class="sl on"><img src="i/ph_facade.webp" alt=""><div class="tx"><em class="fi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></em><h3>موقع تجاري رئيسي</h3><p>على أحد أهم شوارع محايل، في حي راقٍ، أمام الممشى والوجهة السياحية.</p></div></div>
+   <div class="sl"><img src="i/ph_dtwin.webp" alt="" loading="lazy"><div class="tx"><em class="fi"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4M4 16h16M7 16v2M17 16v2"/><circle cx="8" cy="13" r=".6"/><circle cx="16" cy="13" r=".6"/></svg></em><h3>درايف ثرو</h3><p>طلب واستلام من السيارة خلال دقائق؛ يخدم حركة الشارع طوال اليوم.</p></div></div>
+   <div class="sl"><img src="i/ph_zone2.webp" alt="" loading="lazy"><div class="tx"><em class="fi"><svg viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v4H3zM6 17v2M18 17v2"/></svg></em><h3>جلسات داخلية عصرية</h3><p>جلسات متنوعة لمن يحب يجلس ويستمتع بقهوته.</p></div></div>
+   <div class="sl"><img src="i/ph_barfront.webp" alt="" loading="lazy"><div class="tx"><em class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></em><h3>تصميم عصري ومبتكر</h3><p>غير مكرر في المنطقة، من إعداد فريقنا؛ مكان يُصوَّر ويُشارك = تسويق مستمر.</p></div></div>
   </div>
   <div class="stabs" id="stabs" role="tablist">
    <button role="tab" aria-selected="true">موقع تجاري رئيسي</button><button role="tab" aria-selected="false">درايف ثرو</button><button role="tab" aria-selected="false">جلسات داخلية عصرية</button><button role="tab" aria-selected="false">تصميم عصري ومبتكر</button>
@@ -599,7 +616,7 @@ footer img{height:20px;opacity:.8}
   <div class="cv"><img src="i/ph_window.webp" alt="" loading="lazy"></div>
   <div class="cv"><img src="i/ph_barfront.webp" alt="" loading="lazy"></div>
  </div>
- <div class="cnav"><span class="num"><b id="cn">01</b> / 06 · اسحب للتنقل</span><div><button id="cprev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="cnext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
+ <div class="cnav"><span class="num"><b id="cn">01</b> / 06 · يتحرك تلقائيًا، واسحب متى ما حبيت</span><div><button id="cprev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="cnext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
  <p class="mnote">صور تصورية للتصميم المعتمد</p>
 </div></section>
 
@@ -641,14 +658,14 @@ footer img{height:20px;opacity:.8}
    <div class="sum2">
     <div class="big"><small>قيمة مشاركتك</small><b class="num"><em id="s_amt" style="font-style:normal">25,000</em><span>ريال</span></b></div>
     <div><small>حصتك من صافي أرباح الفرع</small><b class="num" id="s_pct">5٪</b></div>
-    <div><small>المدة</small><b class="num">30 شهرًا</b></div>
+    <div><small>المدة</small><b class="num">24 شهرًا</b></div>
    </div>
   </div>
   <div class="terms rv">
    <ul>
     <li><b>التوزيعات:</b> تُوزَّع الأرباح دوريًا من الأرباح الفعلية للفرع.</li>
     <li><b>الحد الأقصى:</b> 4 أسهم لكل مستثمر.</li>
-    <li><b>المدة:</b> 30 شهرًا تبدأ من تاريخ التشغيل الفعلي.</li>
+    <li><b>المدة:</b> 24 شهرًا تبدأ من تاريخ التشغيل الفعلي.</li>
     <li><b>بدون أعباء إدارية:</b> فريقنا يتولى التشغيل، والمستثمر يستلم التقارير والأرباح.</li>
     <li><b>طبيعة المشاركة:</b> مشاركة في الأرباح لمدة محددة، دون ملكية في العلامة التجارية أو أصول المنشأة.</li>
    </ul>
@@ -661,9 +678,9 @@ footer img{height:20px;opacity:.8}
  <h2>وضوح كامل <span>طوال مدة الاستثمار</span></h2>
  <div class="tl" id="tl">
   <div class="node"><small>قبل التعاقد</small><h3>التأسيس</h3><p>تجهيز الفرع بالتمويل المكتمل.</p><div class="card"><p>توثيق مصروفات التأسيس بالفواتير، وعقد مكتوب يراجعه محامٍ يحدد الحقوق وآلية التسوية قبل استلام أي مبلغ.</p></div></div>
-  <div class="node"><small>بداية المدة</small><h3>الافتتاح</h3><p>بداية التشغيل الفعلي واحتساب الـ30 شهرًا.</p></div>
+  <div class="node"><small>بداية المدة</small><h3>الافتتاح</h3><p>بداية التشغيل الفعلي واحتساب الـ24 شهرًا.</p></div>
   <div class="node"><small>أثناء التشغيل</small><h3>التشغيل</h3><p>تقارير مالية وتوزيعات دورية للأرباح.</p><div class="card"><p>حساب بنكي وسجل مالي مستقل للفرع، وتقارير مالية دورية للمستثمرين، ولا تُحمّل على الفرع مصاريف فروع أخرى.</p></div></div>
-  <div class="node"><small>نهاية المدة</small><h3>الشهر 30</h3><p>إقفال حسابات الـ30 شهرًا.</p></div>
+  <div class="node"><small>نهاية المدة</small><h3>الشهر 24</h3><p>إقفال حسابات الـ24 شهرًا.</p></div>
   <div class="node"><small>بعد نهاية المدة</small><h3>التسوية</h3><p>تسوية الحقوق وتوقيع المخالصة.</p><div class="card"><p>تسوية الأرباح المستحقة وحقوق المستثمر حسب العقد، ثم توقيع المخالصة.</p></div></div>
  </div>
 </div></section>
@@ -678,7 +695,7 @@ footer img{height:20px;opacity:.8}
  </div>
 </section>
 
-<footer><img src="i/logo_w.png" alt="eilo"><span>مقهى آيلو · فرصة استثمارية محددة المدة · 30 شهرًا</span></footer>
+<footer><img src="i/logo_w.png" alt="eilo"><span>مقهى آيلو · فرصة استثمارية محددة المدة · 24 شهرًا</span></footer>
 
 <script>
 {
@@ -740,7 +757,8 @@ pourB.addEventListener('click',()=>{if(busy)return;busy=true;buzz();
 
 /* stories */
 const st=$('#story'),sls=$$('.sl',st),bars=$$('.bars i',st),stabs=$$('#stabs button');
-const go=i=>{if(SND&&st.dataset.i!==undefined)SND.swish();const si=(i+sls.length)%sls.length;st.dataset.i=si;sls.forEach((s,k)=>s.classList.toggle('on',k===si));stabs.forEach((b,k)=>b.setAttribute('aria-selected',k===si));
+$$('h3',st).forEach(h=>{h.innerHTML=h.textContent.trim().split(/\s+/).map((w,k)=>`<span class="w" style="transition-delay:${.18+k*.09}s">${w}</span>`).join(' ')});
+const go=i=>{if(SND&&st.dataset.i!==undefined)SND.swish();const n=sls.length,si=(i+n)%n,prev=st.dataset.i===undefined?-9:+st.dataset.i;st.dataset.i=si;sls.forEach((s,k)=>{const p=(k-si+n)%n;s.classList.toggle('on',k===si);s.dataset.p=k===prev&&k!==si?(p===1?1:-1):(p<=2?p:3)});stabs.forEach((b,k)=>b.setAttribute('aria-selected',k===si));
  bars.forEach((b,k)=>{b.classList.remove('run');b.classList.toggle('done',k<si)});if(!reduce){void bars[si].offsetWidth;bars[si].classList.add('run')}else bars[si].classList.add('done')};
 const cur=()=>+st.dataset.i||0;
 bars.forEach(b=>b.addEventListener('animationend',()=>go(cur()+1)));
@@ -789,12 +807,16 @@ const car=$('#car3'),cvs=$$('.cv',car),cn=$('#cn');let cidx=0;
 const upd=()=>{let bd=1e9;const w=car.clientWidth,rc=car.getBoundingClientRect();
  cvs.forEach((el,k)=>{const b=el.getBoundingClientRect(),d=(b.left+b.width/2-rc.left-w/2)/w,ad=Math.min(Math.abs(d),1);
   if(!reduce){el.style.transform=`scale(${1-ad*.16}) rotateY(${d*22}deg)`;el.style.opacity=1-ad*.5}
-  if(Math.abs(d)<bd){bd=Math.abs(d);cidx=k}});
+  if(Math.abs(d)<bd){bd=Math.abs(d);cidx=k}});cvs.forEach((el,k)=>el.classList.toggle('act',k===cidx));
  cn.textContent=String(cidx+1).padStart(2,'0')};
 let raf=0;car.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();
 const to=k=>{k=Math.max(0,Math.min(cvs.length-1,k));const el=cvs[k],b=el.getBoundingClientRect(),rc=car.getBoundingClientRect();
  car.scrollBy({left:(b.left+b.width/2)-(rc.left+rc.width/2),behavior:reduce?'auto':'smooth'});buzz()};
-$('#cnext').addEventListener('click',()=>to(cidx+1));$('#cprev').addEventListener('click',()=>to(cidx-1));
+$('#cnext').addEventListener('click',()=>{pauseC();to(cidx+1)});$('#cprev').addEventListener('click',()=>{pauseC();to(cidx-1)});
+let cvis2=false,cIdle=0;function pauseC(){cIdle=performance.now()+7000}
+['pointerdown','touchstart','wheel'].forEach(ev=>car.addEventListener(ev,pauseC,{passive:true}));
+new IntersectionObserver(es=>{cvis2=es[0].isIntersecting},{threshold:.45}).observe(car);
+if(!reduce)setInterval(()=>{if(!cvis2||document.hidden||performance.now()<cIdle)return;const k=cidx+1>=cvs.length?0:cidx+1,el=cvs[k],b=el.getBoundingClientRect(),rc=car.getBoundingClientRect();car.scrollBy({left:(b.left+b.width/2)-(rc.left+rc.width/2),behavior:'smooth'})},3200);
 car.tabIndex=0;car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();to(cidx+1)}if(e.key==='ArrowRight'){e.preventDefault();to(cidx-1)}});
 
 /* rotating word + team highlight */
