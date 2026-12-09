@@ -361,6 +361,17 @@ p{margin:0 0 12px;color:#d6c7b4}
 .sum2 b{font-family:'Alexandria';font-weight:700;font-size:24px}
 .sum2 .big b{font-size:clamp(38px,11vw,60px);font-weight:800;color:var(--gold);line-height:1.25}
 .sum2 .big b span{font-size:18px;font-weight:400;color:var(--mut);margin-inline-start:6px}
+.req{margin-top:12px;border-radius:24px;background:#fff8ee;border:1px solid rgba(180,85,42,.25);padding:20px;display:grid;gap:12px;box-shadow:0 20px 40px -24px rgba(90,40,10,.35)}
+.req h3{font-size:20px;font-weight:700;color:#1a120d;margin:0}
+.req label{display:grid;gap:6px;font-size:13px;color:#6b5646}
+.req input{font:inherit;font-size:16px;color:#1a120d;background:#fff;border:1.5px solid rgba(180,85,42,.25);border-radius:14px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.req input:focus{border-color:#d7773f;box-shadow:0 0 0 4px rgba(215,119,63,.15)}
+.req input.bad{border-color:#c0392b;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.req .rsum{margin:0;font-size:14px;color:#3a2e26;line-height:1.7}.req .rsum b{color:#b4552a}
+.req .btn{width:100%;font-size:17px}.req .btn svg{width:20px;height:20px;fill:none;stroke:#1a0f08;stroke-width:1.8;stroke-linejoin:round}
+.req .btn[disabled]{opacity:.45;pointer-events:none}
+.req .rnote{font-size:12px;color:#8a7466;line-height:1.6}
 .terms ul{list-style:none;padding:0;margin:24px 0 0}
 .terms li{position:relative;padding-inline-start:22px;margin-bottom:12px;color:#3a2e26}
 .terms li:before{content:'';position:absolute;right:0;top:11px;width:9px;height:9px;border-radius:50%;background:#d7773f}
@@ -660,6 +671,14 @@ footer img{height:20px;opacity:.8}
     <div><small>حصتك من صافي أرباح الفرع</small><b class="num" id="s_pct">5٪</b></div>
     <div><small>المدة</small><b class="num">24 شهرًا</b></div>
    </div>
+   <form class="req" id="req" novalidate>
+    <h3>أرسل طلب المساهمة</h3>
+    <label><span>الاسم</span><input id="r_name" autocomplete="name" placeholder="اكتب اسمك" required></label>
+    <label><span>رقم الجوال</span><input id="r_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr"></label>
+    <p class="rsum" id="r_sum"></p>
+    <button class="btn" type="submit" id="r_go"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3-7.5z"/><path d="M11.5 13.5L21 3"/></svg>أرسل الطلب عبر واتساب</button>
+    <small class="rnote" id="r_note">الطلب مبدئي وغير ملزم، ونتواصل معك لاستكمال التفاصيل والعقد.</small>
+   </form>
   </div>
   <div class="terms rv">
    <ul>
@@ -691,7 +710,7 @@ footer img{height:20px;opacity:.8}
   <div class="k">الخطوة التالية</div>
   <h2>كن شريكًا <span>في نجاح آيلو</span></h2>
   <ol class="nx"><li>اطّلع على العرض واطرح أسئلتك</li><li>احجز سهمك (سهم أو أكثر، بحد أقصى 4)</li><li>وقّع العقد بعد المراجعة القانونية ثم التحويل</li></ol>
-  <div class="ctas"><a class="btn" href="#shares">اختر أسهمك</a><a class="btn ghost" href="#cup">ارجع للبداية</a></div>
+  <div class="ctas"><a class="btn" href="#req">اختر أسهمك وأرسل طلبك</a><a class="btn ghost" href="#cup">ارجع للبداية</a></div>
  </div>
 </section>
 
@@ -838,10 +857,21 @@ $('#wshow').addEventListener('click',frame);
 /* shares builder */
 const tks=$$('#tix .tk'),amt=$('#s_amt'),pct=$('#s_pct');let shown=25000;
 const upS=()=>{const n=tks.filter(t=>t.getAttribute('aria-pressed')==='true').length,target=n*25000,from=shown;shown=target;
- tween(600,p=>amt.textContent=fmt(from+(target-from)*p));pct.textContent=(n*5)+'٪'};
+ tween(600,p=>amt.textContent=fmt(from+(target-from)*p));pct.textContent=(n*5)+'٪';reqSum()};
+/* contribution request -> WhatsApp */
+const WA='';
+const rn=$('#r_name'),rp=$('#r_phone'),rs=$('#r_sum'),rgo=$('#r_go');
+const selN=()=>tks.filter(t=>t.getAttribute('aria-pressed')==='true').length;
+function reqSum(){const n=selN();rs.innerHTML=n?`عدد الأسهم: <b>${n}</b> · المبلغ: <b>${fmt(n*25000)} ريال</b> · الحصة: <b>${n*5}٪</b> من صافي أرباح الفرع`:'اختر سهمًا واحدًا على الأقل من الأعلى';rgo.disabled=!n}
+$('#req').addEventListener('submit',e=>{e.preventDefault();const n=selN(),name=rn.value.trim();
+ if(!name){rn.classList.remove('bad');void rn.offsetWidth;rn.classList.add('bad');rn.focus();return}
+ if(!n)return;buzz();SND&&SND.chime(1);
+ const msg=`السلام عليكم، أرغب بالمساهمة في مقهى آيلو.\nالاسم: ${name}`+(rp.value.trim()?`\nالجوال: ${rp.value.trim()}`:'')+`\nعدد الأسهم: ${n}\nالمبلغ: ${fmt(n*25000)} ريال\nالحصة: ${n*5}٪ من صافي أرباح الفرع لمدة 24 شهرًا`;
+ location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg)});
 tks.forEach(t=>{t.addEventListener('click',()=>{t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');buzz();upS()});
  t.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce)return;const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});
  t.addEventListener('pointerleave',()=>t.style.transform='')});
+reqSum();
 
 /* sound engine: everything is synthesised in the browser, off until the visitor turns it on */
 {
@@ -885,7 +915,8 @@ const hideT=()=>{};
 
 document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
 const live=()=>on&&ctx&&ctx.state!=='closed';
-const whoosh=()=>{if(!live())return;nz(ctx.currentTime,.7,'bandpass',300,1.2,.35,sfx,4000)};
+const glide=(f1,f2,dur,pk,type)=>{const t=ctx.currentTime,o=ctx.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+dur*.3);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur+.05)};
+const whoosh=()=>{if(!live())return;glide(220,660,.7,.12,'triangle');glide(330,990,.7,.06)};
 // city ambience under the map
 let city=null,cityOn=false,cityT=0,lastHorn=0;
 const pan=(x,dest)=>{if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=x;p.connect(dest);return p}return dest};
@@ -902,28 +933,29 @@ const voice=()=>{const t0=ctx.currentTime+Math.random()*.3,male=Math.random()<.5
   g.gain.setTargetAtTime(pk,t,.025);g.gain.setTargetAtTime(0.0001,t+d*.7,.03);t+=d+(Math.random()<.2?.18:.02)}
  o.start(t0);o.stop(t+.3)};
 const bell=()=>{const t=ctx.currentTime,dest=pan(Math.random()*1.2-.6,city),n=Math.random()<.5?2:3;
- for(let k=0;k<n;k++){const s=t+k*.16;[[2350,.05],[2350*2.4,.018],[2350*4.1,.008]].forEach(([f,pk])=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(pk,s+.004);g.gain.exponentialRampToValueAtTime(0.0001,s+.9);
+ for(let k=0;k<n;k++){const s=t+k*.16;[[2350,.012],[2350*2.4,.004],[2350*4.1,.002]].forEach(([f,pk])=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(pk,s+.004);g.gain.exponentialRampToValueAtTime(0.0001,s+.9);
   const tr=ctx.createOscillator(),tg=ctx.createGain();tr.frequency.value=28;tg.gain.value=pk*.35;tr.connect(tg);tg.connect(g.gain);o.connect(g);g.connect(dest);o.start(s);o.stop(s+.95);tr.start(s);tr.stop(s+.95)})}};
 const horn=()=>{const t=ctx.currentTime,dest=pan(Math.random()*1.4-.7,city),b=ctx.createBiquadFilter();b.type='lowpass';b.frequency.value=1500;b.connect(dest);
- const beeps=Math.random()<.5?1:2;for(let k=0;k<beeps;k++){const s=t+k*.24,dur=k?.32:.16;[415,523].forEach(f=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(.045,s+.02);g.gain.setValueAtTime(.045,s+dur-.03);g.gain.exponentialRampToValueAtTime(0.0001,s+dur);o.connect(g);g.connect(b);o.start(s);o.stop(s+dur+.02)})}};
+ const beeps=Math.random()<.5?1:2;for(let k=0;k<beeps;k++){const s=t+k*.24,dur=k?.32:.16;[415,523].forEach(f=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.setValueAtTime(.07,s+dur-.03);g.gain.exponentialRampToValueAtTime(0.0001,s+dur);o.connect(g);g.connect(b);o.start(s);o.stop(s+dur+.02)})}};
 let lastBell=0;
 const cityTick=()=>{if(!cityOn||!live())return;const now=ctx.currentTime;
- if(now-lastHorn>8&&Math.random()<.35){lastHorn=now;horn()}else if(now-lastBell>9&&Math.random()<.3){lastBell=now;bell()}
+ if(now-lastHorn>4.5&&Math.random()<.55){lastHorn=now;horn()}else if(now-lastBell>20&&Math.random()<.12){lastBell=now;bell()}
  cityT=setTimeout(cityTick,1500+Math.random()*1500)};
-const citySet=v=>{try{if(v===cityOn)return;cityOn=v;if(!ctx)return;if(!city)cityInit();const t=ctx.currentTime;city.gain.setTargetAtTime(v?1:0,t,.6);mus.gain.setTargetAtTime(v?.45:.55,t,.6);clearTimeout(cityT);if(v){cityT=setTimeout(cityTick,300);setTimeout(()=>{try{if(cityOn&&live()){lastBell=ctx.currentTime;bell()}}catch(e){}},2500);setTimeout(()=>{try{if(cityOn&&live()){lastHorn=ctx.currentTime;horn()}}catch(e){}},6000)}}catch(e){}};
+const citySet=v=>{try{if(v===cityOn)return;cityOn=v;if(!ctx)return;if(!city)cityInit();const t=ctx.currentTime;city.gain.setTargetAtTime(v?1:0,t,.6);mus.gain.setTargetAtTime(v?.45:.55,t,.6);clearTimeout(cityT);if(v){cityT=setTimeout(cityTick,300);lastBell=ctx.currentTime;setTimeout(()=>{try{if(cityOn&&live()){lastHorn=ctx.currentTime;horn()}}catch(e){}},1200)}}catch(e){}};
 const locEl=document.getElementById('loc');let locIn=false;
 if(locEl&&'IntersectionObserver' in window)new IntersectionObserver(es=>{locIn=es[0].isIntersecting;citySet(locIn&&on)},{threshold:.2}).observe(locEl);
 SND={
  start(){if(!on)start()},
  click(){if(!live())return;tone(ctx.currentTime,1250,'sine',.12,.002,.06,sfx)},
  whoosh,
- swish(){if(!live())return;nz(ctx.currentTime,.35,'bandpass',2500,1.5,.12,sfx,600)},
+ swish(){if(!live())return;glide(1100,520,.32,.06)},
  tick(){if(!live())return;tone(ctx.currentTime,2600,'sine',.03,.001,.03,sfx);0&&nz(ctx.currentTime,.02,'highpass',5000,.8,.08,sfx)},
  chime(soft){if(!live())return;const t=ctx.currentTime;[74,78,81,86].forEach((m,k)=>tone(t+k*.07,mtof(m),'sine',soft?.07:.13,.005,1.4,sfx))},
- pour(d){return;const t=ctx.currentTime,n=ctx.createBufferSource();n.buffer=noise;n.loop=true;const bf=ctx.createBiquadFilter();bf.type='lowpass';bf.frequency.setValueAtTime(500,t);bf.frequency.linearRampToValueAtTime(1300,t+d);
-  const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.35,t+.15);g.gain.setValueAtTime(.35,t+d-.3);g.gain.linearRampToValueAtTime(0.0001,t+d);
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=11;lg.gain.value=.15;lfo.connect(lg);lg.connect(g.gain);
-  n.connect(bf);bf.connect(g);g.connect(sfx);n.start(t);n.stop(t+d+.05);lfo.start(t);lfo.stop(t+d+.05)}
+ pour(d){if(!live())return;const t0=ctx.currentTime;let t=t0;
+  while(t<t0+d){const p=(t-t0)/d,f=480+p*700+Math.random()*260,o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+.045);
+   const g=ctx.createGain(),pk=.05+Math.random()*.05;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.006);g.gain.exponentialRampToValueAtTime(0.0001,t+.06);
+   o.connect(g);g.connect(sfx);o.start(t);o.stop(t+.08);t+=.022+Math.random()*.045}
+  const b=ctx.createOscillator();b.type='sine';b.frequency.setValueAtTime(140,t0);b.frequency.linearRampToValueAtTime(330,t0+d);const bg=ctx.createGain();bg.gain.setValueAtTime(0.0001,t0);bg.gain.exponentialRampToValueAtTime(.06,t0+.2);bg.gain.setValueAtTime(.06,t0+d-.25);bg.gain.exponentialRampToValueAtTime(0.0001,t0+d);b.connect(bg);bg.connect(sfx);b.start(t0);b.stop(t0+d+.05)}
 };
 for(const k in SND){const f=SND[k];SND[k]=function(){try{return f.apply(this,arguments)}catch(e){}}}
 }}
