@@ -854,8 +854,8 @@ const sched=()=>{while(nextT<ctx.currentTime+.15){play(nextT,step);nextT+=SIX;st
 const setProg=()=>{const h=document.documentElement.scrollHeight-innerHeight;prog=h>0?scrollY/h:0;if(ctx)lp.frequency.setTargetAtTime(700+prog*7000,ctx.currentTime,.4)};
 addEventListener('scroll',setProg,{passive:true});setProg();
 const start=()=>{try{if(!ctx)init();const r=ctx.resume();if(r&&r.catch)r.catch(()=>{});const sb=ctx.createBufferSource();sb.buffer=ctx.createBuffer(1,1,22050);sb.connect(ctx.destination);sb.start(0)}catch(e){return}on=true;nextT=ctx.currentTime+.08;step=0;clearInterval(timer);timer=setInterval(sched,25);
- master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.8,ctx.currentTime,.4);btn.setAttribute('aria-pressed','true');lab.textContent='إيقاف';hideT();whoosh()};
-const stop=()=>{on=false;btn.setAttribute('aria-pressed','false');lab.textContent='الصوت';if(!ctx)return;master.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},900)};
+ master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.8,ctx.currentTime,.4);btn.setAttribute('aria-pressed','true');lab.textContent='إيقاف';hideT();whoosh();citySet(locIn)};
+const stop=()=>{on=false;citySet(false);btn.setAttribute('aria-pressed','false');lab.textContent='الصوت';if(!ctx)return;master.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},900)};
 btn.addEventListener('click',()=>{asked=true;on?stop():start()});
 const hideT=()=>{};
 ['pointerup','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!asked&&!on)start()},{passive:true}));
@@ -863,6 +863,23 @@ const hideT=()=>{};
 document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
 const live=()=>on&&ctx&&ctx.state!=='closed';
 const whoosh=()=>{if(!live())return;nz(ctx.currentTime,.7,'bandpass',300,1.2,.35,sfx,4000)};
+// city ambience under the map
+let city=null,cityOn=false,cityT=0,lastHorn=0;
+const pan=(x,dest)=>{if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=x;p.connect(dest);return p}return dest};
+const cityInit=()=>{city=ctx.createGain();city.gain.value=0;city.connect(master);
+ const loop=(type,f,q,gv)=>{const n=ctx.createBufferSource();n.buffer=noise;n.loop=true;const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();g.gain.value=gv;n.connect(b);b.connect(g);g.connect(city);n.start()};
+ loop('lowpass',180,.6,.55);loop('bandpass',700,.4,.05)};
+const carPass=()=>{const t=ctx.currentTime,d=2+Math.random()*1.6,dir=Math.random()<.5?-1:1,n=ctx.createBufferSource();n.buffer=noise;n.loop=true;
+ const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=.9;b.frequency.setValueAtTime(380,t);b.frequency.linearRampToValueAtTime(1100,t+d*.5);b.frequency.linearRampToValueAtTime(300,t+d);
+ const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+d*.5);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ let out=city;if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.setValueAtTime(-.8*dir,t);p.pan.linearRampToValueAtTime(.8*dir,t+d);p.connect(city);out=p}
+ n.connect(b);b.connect(g);g.connect(out);n.start(t);n.stop(t+d+.05)};
+const horn=()=>{const t=ctx.currentTime,dest=pan(Math.random()*1.4-.7,city),b=ctx.createBiquadFilter();b.type='lowpass';b.frequency.value=1500;b.connect(dest);
+ const beeps=Math.random()<.5?1:2;for(let k=0;k<beeps;k++){const s=t+k*.24,dur=k?.32:.16;[415,523].forEach(f=>{const o=ctx.createOscillator();o.type='square';o.frequency.value=f;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(.035,s+.02);g.gain.setValueAtTime(.035,s+dur-.03);g.gain.exponentialRampToValueAtTime(0.0001,s+dur);o.connect(g);g.connect(b);o.start(s);o.stop(s+dur+.02)})}};
+const cityTick=()=>{if(!cityOn||!live())return;carPass();const now=ctx.currentTime;if(Math.random()<.3&&now-lastHorn>9){lastHorn=now;setTimeout(()=>{try{cityOn&&live()&&horn()}catch(e){}},600+Math.random()*900)}cityT=setTimeout(cityTick,1800+Math.random()*2600)};
+const citySet=v=>{try{if(v===cityOn)return;cityOn=v;if(!ctx)return;if(!city)cityInit();const t=ctx.currentTime;city.gain.setTargetAtTime(v?.6:0,t,.8);mus.gain.setTargetAtTime(v?.32:.55,t,.8);clearTimeout(cityT);if(v)cityT=setTimeout(cityTick,700)}catch(e){}};
+const locEl=document.getElementById('loc');let locIn=false;
+if(locEl&&'IntersectionObserver' in window)new IntersectionObserver(es=>{locIn=es[0].isIntersecting;citySet(locIn&&on)},{threshold:.2}).observe(locEl);
 SND={
  start(){if(!on)start()},
  click(){if(!live())return;tone(ctx.currentTime,1250,'sine',.12,.002,.06,sfx)},
