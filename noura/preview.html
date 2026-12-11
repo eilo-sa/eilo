@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معاينة نورة</title>
+<style>
+html,body{margin:0;height:100%;background:#03080a;color:#cfeedd;font-family:system-ui,sans-serif;overflow:hidden}
+#st{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,#0b2a1c 0,#03080a 70%)}
+#grid{position:absolute;inset:0;background:linear-gradient(rgba(61,255,154,.06) 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,rgba(61,255,154,.06) 1px,transparent 1px) 0 0/40px 100%}
+#nr{position:absolute;left:50%;bottom:0;height:min(92vh,980px);transform-origin:43% 4.8%;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 0 22px rgba(61,255,154,.25))}
+#fog{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(61,255,154,.55),transparent 60%);opacity:0;pointer-events:none}
+#cap{position:absolute;bottom:6%;left:0;right:0;text-align:center;font-size:clamp(16px,3.4vw,26px);padding:0 6%;opacity:0;transition:opacity .4s;text-shadow:0 0 10px #000}
+#go{position:relative;z-index:3;padding:16px 34px;border:1px solid #3dff9a;background:rgba(61,255,154,.1);color:#3dff9a;font-size:20px;cursor:pointer;border-radius:4px}
+#sk{position:fixed;top:12px;left:12px;z-index:4;color:#7fb;background:transparent;border:1px solid #3a6;padding:6px 12px;cursor:pointer;display:none}
+</style></head><body><div id="st"><div id="grid"></div><img id="nr" src="noura.webp" alt=""><div id="fog"></div><div id="cap"></div><button id="go">▶ معاينة دخول نورة</button><button id="sk">تخطي</button></div>
+<audio id="au" src="n_intro.mp3" preload="auto"></audio>
+<script>
+const nr=document.getElementById('nr'),au=document.getElementById('au'),cap=document.getElementById('cap'),fog=document.getElementById('fog'),go=document.getElementById('go'),sk=document.getElementById('sk');
+const T="هلا فيك... أنا نورة، من رگبان. أنا هنا عشان أمشّيك في المنصة، وأوريك كل شي فيها بنفسك. ما بطوّل عليك، يلا نبدأ.";
+let raf,t0,an;
+go.onclick=()=>{go.style.display='none';sk.style.display='block';
+ const AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+ const src=AC.createMediaElementSource(au),an2=AC.createAnalyser();an2.fftSize=256;src.connect(an2);an2.connect(AC.destination);an=an2;
+ const buf=new Uint8Array(128);t0=performance.now();
+ // الدخول 4.2ث ثم الكلام
+ setTimeout(()=>{au.play();cap.textContent=T;cap.style.opacity=1},4200);
+ const E=x=>x<0?0:x>1?1:x,ease=x=>x*x*(3-2*x);
+ let ended=false;
+ const loop=()=>{const t=(performance.now()-t0)/1000;
+  const e=ease(E(t/4.2)),H=innerHeight,imgH=Math.min(.92*H,980),face=imgH*.048;
+  const s=.16+(2.1-.16)*e*e,y=Math.sin(t*7)*(1-e)*5;
+  an.getByteFrequencyData(buf);let a=0;for(let i=2;i<40;i++)a+=buf[i];a/=38*255;
+  const talk=t>4.2&&!ended?1+a*.045:1;
+  nr.style.transform=`translate(calc(-50% + ${e*.07*imgH*504/1205}px),${y+e*(H*.44-(H-imgH+face))}px) scale(${s*talk})`;
+  if(!ended)nr.style.opacity=E(t/.8);
+  raf=requestAnimationFrame(loop)};
+ let t0End=0;
+ au.onended=()=>{ended=true;cap.style.opacity=0;fog.style.transition='opacity .5s';fog.style.opacity=1;nr.style.transition='opacity 1.1s';nr.style.opacity=0;setTimeout(()=>{fog.style.transition='opacity 1.4s';fog.style.opacity=0},500);setTimeout(()=>{cancelAnimationFrame(raf);go.style.display='';go.textContent='↻ إعادة المعاينة';sk.style.display='none';nr.style.transition='';},2200)};
+ raf=requestAnimationFrame(loop)};
+sk.onclick=()=>{au.pause();au.currentTime=0;au.dispatchEvent(new Event('ended'));au.onended()};
+</script></body></html>
