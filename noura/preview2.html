@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معاينة نورة 2</title>
+<style>
+html,body{margin:0;height:100%;background:#03080a;color:#cfeedd;font-family:system-ui,sans-serif;overflow:hidden}
+#st{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 70%,#0b2a1c 0,#03080a 70%);overflow:hidden}
+#grid{position:absolute;inset:0;background:linear-gradient(rgba(61,255,154,.06) 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,rgba(61,255,154,.06) 1px,transparent 1px) 0 0/40px 100%}
+#cv{position:absolute;left:50%;bottom:0;width:min(100vw,100vh);height:min(100vw,100vh);transform:translateX(-50%);opacity:0;filter:drop-shadow(0 0 22px rgba(61,255,154,.25))}
+#pad{position:absolute;left:50%;bottom:-2vh;width:min(120vw,900px);height:14vh;transform:translateX(-50%);pointer-events:none}
+#pad i{position:absolute;left:50%;top:50%;border:2px solid rgba(61,255,154,.6);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px rgba(61,255,154,.4),inset 0 0 18px rgba(61,255,154,.25)}
+#pad .r1{width:92%;height:92%}#pad .r2{width:66%;height:66%;opacity:.7;border-style:dashed}#pad .r3{width:40%;height:40%;opacity:.5;animation:pl 2s ease-in-out infinite}
+#pad img{position:absolute;left:50%;top:50%;width:90px;transform:translate(-50%,-50%);opacity:.8;filter:drop-shadow(0 0 6px #3dff9a)}
+@keyframes pl{50%{transform:translate(-50%,-50%) scale(1.25);opacity:.15}}
+#fl{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(61,255,154,.18) 0 2px,transparent 2px 5px);mix-blend-mode:screen}
+#go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:16px 34px;border:1px solid #3dff9a;background:rgba(61,255,154,.1);color:#3dff9a;font-size:20px;cursor:pointer;border-radius:4px}
+#sk{position:absolute;top:12px;left:12px;z-index:4;color:#7fb;background:transparent;border:1px solid #3a6;padding:6px 12px;cursor:pointer;display:none}
+</style></head><body><div id="st"><div id="grid"></div><div id="pad"><i class="r1"></i><i class="r2"></i><i class="r3"></i><img src="logo.webp" alt=""></div><canvas id="cv" width="576" height="576"></canvas><div id="fl"></div><button id="go">▶ معاينة الدخول</button><button id="sk">تخطي</button></div>
+<video id="v" src="noura_v.mp4" playsinline preload="auto" style="display:none"></video>
+<script>
+const v=document.getElementById('v'),cv=document.getElementById('cv'),cx=cv.getContext('2d',{willReadFrequently:true}),fl=document.getElementById('fl'),go=document.getElementById('go'),sk=document.getElementById('sk');
+let on=false,gl=0,AC;
+function key(){cx.drawImage(v,0,0,576,576);const im=cx.getImageData(0,0,576,576),d=im.data;
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],m=r>b?r:b,gd=g-m;
+  if(gd>30){let a=1-(gd-30)/30;a=a<0?0:a;d[i+3]=a*255;if(a<1)d[i+1]=m+4}else if(gd>6){d[i+1]=m+ (gd>14?(gd-6)*.3:0)|0}}
+ cx.putImageData(im,0,0)}
+function sfx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.sampleRate*.5,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++){c[i]=(Math.random()*2-1)*(Math.random()<.5?1:.2)*Math.exp(-i/n*5)}const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.35;s.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function glitch(ms,inOut){const t0=performance.now();fl.style.opacity=1;(function f(){const k=(performance.now()-t0)/ms;if(k>=1){cv.style.transform='translateX(-50%)';cv.style.filter='drop-shadow(0 0 22px rgba(61,255,154,.25))';fl.style.opacity=0;cv.style.opacity=inOut?1:0;return}
+  const r=Math.random();cv.style.opacity=r<.45?0:1;const j=(Math.random()-.5)*60*(1-k*.6);
+  cv.style.transform=`translateX(calc(-50% + ${j}px)) skewX(${(Math.random()-.5)*14}deg)`;
+  cv.style.filter=`hue-rotate(${(Math.random()*120-60)|0}deg) saturate(${1.5+Math.random()*2}) drop-shadow(${(Math.random()-.5)*20}px 0 0 #f0f) drop-shadow(${(Math.random()-.5)*20}px 0 0 #0ff)`;
+  cv.style.clipPath=Math.random()<.4?`inset(${(Math.random()*60)|0}% 0 ${(Math.random()*30)|0}% 0)`:'none';
+  fl.style.opacity=.3+Math.random()*.7;requestAnimationFrame(f)})();setTimeout(()=>{cv.style.clipPath='none'},ms+40)}
+function loop(){if(!on)return;key();(v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop))}
+go.onclick=async()=>{go.style.display='none';sk.style.display='block';on=true;v.currentTime=0;await v.play();sfx();glitch(900,true);loop()};
+v.onended=()=>{sfx();glitch(700,false);setTimeout(()=>{on=false;go.style.display='';go.textContent='↻ إعادة المعاينة';sk.style.display='none'},800)};
+sk.onclick=()=>{v.pause();v.onended()};
+</script></body></html>
